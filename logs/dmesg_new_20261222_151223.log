@@ -1,0 +1,9 @@
+[ 7134.025759] sbpipe: loaded, major=248, minor 0..1, capacity=4096
+[ 7134.229385] sbpipe: unloaded
+[ 7134.352600] sbpipe: loaded, major=248, minor 0..1, capacity=128
+[ 7134.560762] sbpipe: unloaded
+[ 7134.603191] sbpipe: invalid capacity=32 (must be 64..16777216)
+[ 7134.696984] sbpipe: loaded, major=248, minor 0..1, capacity=4096
+[ 7138.784940] sbpipe: unloaded
+[ 7138.930919] sbpipe: loaded, major=248, minor 0..1, capacity=4096
+[ 7199.109091] sbpipe: unloaded

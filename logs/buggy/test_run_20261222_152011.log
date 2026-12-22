@@ -1,0 +1,89 @@
+=== SBPIPE TEST SUITE ===
+Date      : 2026-12-22T15:20:11+00:00
+Kernel    : 5.15.163-edu
+Arch/CPU  : x86_64, nproc=2
+Module    : ./sbpipe_buggy.ko
+Test bin  : ./test_sbpipe
+Stress    : 4W/4R x 10s
+=========================
+
+--- [TC01a] Device nodes, default capacity=4096, lseek=-ESPIPE ---
+lseek=ESPIPE, actual_capacity=4096 OK
+[PASS] TC01a: Device nodes, default capacity=4096, lseek=-ESPIPE
+
+--- [TC01b] Module param capacity=128 & reject capacity=32 ---
+lseek=ESPIPE, actual_capacity=128 OK
+capacity=32 rejected OK
+[PASS] TC01b: Module param capacity=128 & reject capacity=32
+
+--- [TC02] Isolation between /dev/sbpipe0 and /dev/sbpipe1 ---
+isolation dev0/dev1 OK
+[PASS] TC02: Isolation between /dev/sbpipe0 and /dev/sbpipe1
+
+--- [TC03] read() FIFO order, wrap-around, odd sizes ---
+FIFO wrap-around & odd chunks OK
+[PASS] TC03: read() FIFO order, wrap-around, odd sizes
+
+--- [TC04] read() blocks when empty with writer open, wakes on write ---
+read block & wake OK
+[PASS] TC04: read() blocks when empty with writer open, wakes on write
+
+--- [TC05] read() returns 0 (EOF) when no writers open ---
+read EOF cases OK
+[PASS] TC05: read() returns 0 (EOF) when no writers open
+
+--- [TC06] write() partial write when free space < len (>64) ---
+partial write (1096/2000) OK
+[PASS] TC06: write() partial write when free space < len (>64)
+
+--- [TC07] write() blocks when full, wakes on read ---
+write block & wake OK
+[PASS] TC07: write() blocks when full, wakes on read
+
+--- [TC08] write() <=64 atomic boundary & 4-writer no-interleave ---
+atomic concurrent verify failed at pkt 123
+[FAIL] TC08: write() <=64 atomic boundary & 4-writer no-interleave (exit=124)
+
+--- [TC09] O_NONBLOCK returns -EAGAIN (and 0 on EOF) ---
+nonblock read empty expected EAGAIN, got errno=0
+[FAIL] TC09: O_NONBLOCK returns -EAGAIN (and 0 on EOF) (exit=1)
+
+--- [TC10] signal during blocking read/write (-ERESTARTSYS) ---
+10a read no SA_RESTART: ret=16 errno=0 sig=1
+[FAIL] TC10: signal during blocking read/write (-ERESTARTSYS) (exit=1)
+
+--- [TC11] invalid user pointers return -EFAULT, buffer unchanged ---
+write(200 partial bad) expected EFAULT
+[FAIL] TC11: invalid user pointers return -EFAULT, buffer unchanged (exit=1)
+
+--- [TC12] poll() readable, writable, full, wake, POLLHUP ---
+poll empty: pr=1 r=0x1 w=0x0
+[FAIL] TC12: poll() readable, writable, full, wake, POLLHUP (exit=1)
+
+--- [TC13] rmmod refused while open, clean unload after close ---
+rmmod refused while open OK
+rmmod after close cleaned /dev/sbpipe* OK
+[PASS] TC13: rmmod refused while open, clean unload after close
+
+--- [TC14] Stress test 4W/4R for 10s (self-verifying) ---
+  [progress 10s/10s] sent~=500449 read~=868864
+[FAIL] TC14: Stress test 4W/4R for 10s (self-verifying) (exit=124)
+
+--- [TC15] dmesg free of Oops/BUG/WARNING/debug alerts ---
+dmesg clean (new lines: 9)
+[PASS] TC15: dmesg free of Oops/BUG/WARNING/debug alerts
+
+=== NEW DMESG LINES ===
+[ 7601.204287] sbpipe: loaded, major=248, minor 0..1, capacity=4096
+[ 7601.308399] sbpipe: unloaded
+[ 7601.496444] sbpipe: loaded, major=248, minor 0..1, capacity=128
+[ 7601.605213] sbpipe: unloaded
+[ 7601.650367] sbpipe: invalid capacity=32 (must be 64..16777216)
+[ 7601.748492] sbpipe: loaded, major=248, minor 0..1, capacity=4096
+[ 7634.240853] sbpipe: unloaded
+[ 7634.504183] sbpipe: loaded, major=248, minor 0..1, capacity=4096
+[ 7674.595273] sbpipe: unloaded
+=======================
+SUMMARY: TOTAL=16 PASS=10 FAIL=6
+Log saved  : ./logs/test_run_20261222_152011.log
+Full dmesg : ./logs/dmesg_after_20261222_152011.log
