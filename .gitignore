@@ -9,3 +9,4 @@ modules.order
 Module.symvers
 .tmp_versions/
 logs/*.tmp
+tests/test_sbpipe
